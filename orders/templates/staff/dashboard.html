@@ -1,0 +1,44 @@
+{% extends "staff/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="cards">
+  <div class="card"><div class="label">Orders today</div><div class="value">{{ today_count }}</div></div>
+  <div class="card"><div class="label">Revenue today</div><div class="value">GHS {{ today_revenue }}</div></div>
+  <div class="card"><div class="label">Orders this month</div><div class="value">{{ month_count }}</div></div>
+  <div class="card"><div class="label">Revenue this month</div><div class="value">GHS {{ month_revenue }}</div></div>
+  <div class="card"><div class="label">All orders</div><div class="value">{{ total_orders }}</div></div>
+</div>
+
+<h2>By status</h2>
+<div class="cards">
+  {% for status, count in status_counts.items %}
+  <div class="card">
+    <div class="label"><a class="row-link" href="{% url 'staff-orders' %}?status={{ status }}">{{ status|cut:"_"|title }}</a></div>
+    <div class="value">{{ count }}</div>
+  </div>
+  {% empty %}
+  <p class="muted">No orders yet.</p>
+  {% endfor %}
+</div>
+
+<h2>Needs attention</h2>
+<table>
+  <thead>
+    <tr><th>Order</th><th>Customer</th><th>Status</th><th>Total</th><th>When</th></tr>
+  </thead>
+  <tbody>
+    {% for o in attention %}
+    <tr>
+      <td><a class="row-link" href="{% url 'staff-order-detail' o.id %}">{{ o.order_number }}</a></td>
+      <td>{{ o.customer.email }}</td>
+      <td><span class="badge {{ o.status }}">{{ o.status }}</span></td>
+      <td>GHS {{ o.total }}</td>
+      <td class="muted">{{ o.created_at|date:"M j, H:i" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5" class="muted">No open fulfillment orders.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

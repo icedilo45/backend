@@ -1,5 +1,12 @@
 from django.contrib import admin
 from django.urls import path, include
+from orders.dashboard_views import (
+    dashboard as staff_dashboard,
+    order_list as staff_order_list,
+    order_detail as staff_order_detail,
+    order_set_status as staff_order_set_status,
+    reports as staff_reports,
+)
 from django.conf import settings
 from django.conf.urls.static import static
 from django.http import JsonResponse
@@ -27,6 +34,11 @@ def health(_request):
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("staff/", staff_dashboard, name="staff-dashboard"),
+    path("staff/orders/", staff_order_list, name="staff-orders"),
+    path("staff/orders/<uuid:order_id>/", staff_order_detail, name="staff-order-detail"),
+    path("staff/orders/<uuid:order_id>/status/", staff_order_set_status, name="staff-order-status"),
+    path("staff/reports/", staff_reports, name="staff-reports"),
     path("api/health/", health, name="health"),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger-ui"),

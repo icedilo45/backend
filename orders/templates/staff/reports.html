@@ -1,0 +1,59 @@
+{% extends "staff/base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h1>Reports</h1>
+<form class="toolbar" method="get">
+  <label class="muted">Period:</label>
+  <select name="days">
+    <option value="7" {% if days == 7 %}selected{% endif %}>Last 7 days</option>
+    <option value="30" {% if days == 30 %}selected{% endif %}>Last 30 days</option>
+    <option value="90" {% if days == 90 %}selected{% endif %}>Last 90 days</option>
+  </select>
+  <button type="submit">Apply</button>
+</form>
+
+<div class="cards">
+  <div class="card"><div class="label">Orders ({{ days }}d)</div><div class="value">{{ total_orders }}</div></div>
+  <div class="card"><div class="label">Revenue (paid pipeline)</div><div class="value">GHS {{ total_revenue }}</div></div>
+</div>
+
+<h2>By status</h2>
+<table>
+  <thead><tr><th>Status</th><th>Count</th></tr></thead>
+  <tbody>
+    {% for row in by_status %}
+    <tr><td><span class="badge {{ row.status }}">{{ row.status }}</span></td><td>{{ row.c }}</td></tr>
+    {% empty %}
+    <tr><td colspan="2" class="muted">No data.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>By fulfillment</h2>
+<table>
+  <thead><tr><th>Provider</th><th>Count</th></tr></thead>
+  <tbody>
+    {% for row in by_fulfillment %}
+    <tr><td>{{ row.delivery_provider|default:"—" }}</td><td>{{ row.c }}</td></tr>
+    {% empty %}
+    <tr><td colspan="2" class="muted">No data.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>By day</h2>
+<table>
+  <thead><tr><th>Date</th><th>Orders</th><th>Revenue</th></tr></thead>
+  <tbody>
+    {% for row in by_day %}
+    <tr>
+      <td>{{ row.day }}</td>
+      <td>{{ row.orders }}</td>
+      <td>GHS {{ row.revenue|default:"0.00" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="3" class="muted">No data.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

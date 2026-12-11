@@ -1,0 +1,69 @@
+{% extends "staff/base.html" %}
+{% block title %}{{ order.order_number }}{% endblock %}
+{% block content %}
+<p class="muted"><a href="{% url 'staff-orders' %}">← Orders</a></p>
+<h1>{{ order.order_number }}</h1>
+{% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+<div class="cards">
+  <div class="card"><div class="label">Status</div><div class="value" style="font-size:16px"><span class="badge {{ order.status }}">{{ order.status }}</span></div></div>
+  <div class="card"><div class="label">Total</div><div class="value">GHS {{ order.total }}</div></div>
+  <div class="card"><div class="label">Fulfillment</div><div class="value" style="font-size:16px">{{ order.delivery_provider }}</div></div>
+</div>
+
+<h2>Customer</h2>
+<div class="card">
+  <strong>{{ order.customer.first_name }} {{ order.customer.last_name }}</strong><br>
+  {{ order.customer.email }}<br>
+  Phone: {{ order.customer.phone|default:"—" }}
+</div>
+
+<h2>Delivery location</h2>
+<div class="card maps">
+  {% if maps %}
+  <code class="copy">{{ maps.coords }}</code>
+  <p class="muted">Copy the line above into Bolt, Yango, or WhatsApp for the rider.</p>
+  <a class="btn" href="{{ maps.gmaps }}" target="_blank" rel="noopener">Google Maps</a>
+  <a class="btn secondary" href="{{ maps.waze }}" target="_blank" rel="noopener">Waze</a>
+  {% else %}
+  <p class="muted">No GPS pin or address on this order.</p>
+  {% endif %}
+  {% if order.shipping_address %}
+  <p style="margin-top:12px">
+    {{ order.shipping_address.label }}<br>
+    {{ order.shipping_address.street }}<br>
+    {{ order.shipping_address.city }}, {{ order.shipping_address.region }}
+    {% if order.shipping_address.landmark %}<br>Landmark: {{ order.shipping_address.landmark }}{% endif %}
+  </p>
+  {% endif %}
+  {% if order.customer_notes %}<p><strong>Customer notes:</strong> {{ order.customer_notes }}</p>{% endif %}
+  {% if order.delivery_notes %}<p><strong>Delivery notes:</strong> {{ order.delivery_notes }}</p>{% endif %}
+</div>
+
+<h2>Update status</h2>
+<form method="post" action="{% url 'staff-order-status' order.id %}" class="toolbar">
+  {% csrf_token %}
+  <select name="status">
+    {% for s in status_choices %}
+    <option value="{{ s }}" {% if order.status == s %}selected{% endif %}>{{ s }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Save status</button>
+</form>
+<p class="muted">Delivered / cancelled / refunded cannot be changed once set.</p>
+
+<h2>Items</h2>
+<table>
+  <thead><tr><th>Product</th><th>Qty</th><th>Unit</th><th>Line</th></tr></thead>
+  <tbody>
+    {% for item in order.items.all %}
+    <tr>
+      <td>{{ item.product_name }}<br><span class="muted">{{ item.sku }}</span></td>
+      <td>{{ item.quantity }}</td>
+      <td>GHS {{ item.unit_price }}</td>
+      <td>GHS {{ item.line_total }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

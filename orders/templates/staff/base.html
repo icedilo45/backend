@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{% block title %}Staff{% endblock %} · NutriPulse</title>
+  <style>
+    :root {
+      --teal: #0D9488;
+      --teal-dark: #0F766E;
+      --bg: #F1F5F9;
+      --card: #fff;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --danger: #DC2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+      background: var(--bg); color: var(--text);
+    }
+    header {
+      background: var(--teal); color: #fff; padding: 12px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      flex-wrap: wrap;
+    }
+    header a { color: #fff; text-decoration: none; font-weight: 600; margin-right: 14px; opacity: 0.9; }
+    header a.active, header a:hover { opacity: 1; text-decoration: underline; }
+    header .brand { font-size: 18px; font-weight: 800; margin-right: 20px; }
+    main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 40px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 24px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .card .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .card .value { font-size: 22px; font-weight: 800; margin-top: 4px; color: var(--teal-dark); }
+    h1 { font-size: 22px; margin: 0 0 16px; }
+    h2 { font-size: 16px; margin: 24px 0 10px; }
+    table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; }
+    th { background: #F8FAFC; color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
+    tr:last-child td { border-bottom: none; }
+    a.row-link { color: var(--teal-dark); font-weight: 700; text-decoration: none; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: #E2E8F0; color: #334155; text-transform: capitalize;
+    }
+    .badge.paid, .badge.delivered, .badge.confirmed { background: #D1FAE5; color: #065F46; }
+    .badge.pending_payment { background: #FEF3C7; color: #92400E; }
+    .badge.cancelled, .badge.refunded { background: #FEE2E2; color: #991B1B; }
+    .badge.out_for_delivery { background: #DBEAFE; color: #1E40AF; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
+    input, select, button, .btn {
+      padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 14px;
+    }
+    button, .btn {
+      background: var(--teal); color: #fff; border: none; cursor: pointer; font-weight: 700;
+      text-decoration: none; display: inline-block;
+    }
+    button.secondary, .btn.secondary { background: #334155; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .error { background: #FEF2F2; color: var(--danger); padding: 10px; border-radius: 8px; margin-bottom: 12px; }
+    .maps a { margin-right: 8px; }
+    code.copy {
+      display: block; background: #F1F5F9; padding: 10px; border-radius: 8px;
+      font-family: ui-monospace, monospace; margin: 8px 0; word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <span class="brand">NutriPulse Staff</span>
+      <a href="{% url 'staff-dashboard' %}" class="{% if nav == 'dashboard' %}active{% endif %}">Dashboard</a>
+      <a href="{% url 'staff-orders' %}" class="{% if nav == 'orders' %}active{% endif %}">Orders</a>
+      <a href="{% url 'staff-reports' %}" class="{% if nav == 'reports' %}active{% endif %}">Reports</a>
+    </div>
+    <div>
+      <a href="/admin/">Django Admin</a>
+      <a href="/admin/logout/">Log out</a>
+    </div>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
