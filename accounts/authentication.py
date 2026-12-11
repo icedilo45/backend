@@ -1,4 +1,5 @@
 import os
+import json
 import logging
 import firebase_admin
 from firebase_admin import credentials, auth
@@ -17,31 +18,56 @@ def get_firebase_app():
     if _firebase_app is not None:
         return _firebase_app
 
-    cred_path = settings.FIREBASE_CREDENTIALS_PATH
-    if not cred_path or not os.path.exists(cred_path):
-        logger.warning(
-            "Firebase credentials not found at %s — token auth disabled.",
-            cred_path,
-        )
-        return None
+    # 1) Railway / production: full JSON in env
+    raw = (os.environ.get("FIREBASE_CREDENTIALS_JSON") or "").strip()
+    if not raw:
+        raw = (getattr(settings, "FIREBASE_CREDENTIALS_JSON", None) or "")
+        raw = raw.strip() if isinstance(raw, str) else ""
 
-    cred = credentials.Certificate(cred_path)
-    try:
-        _firebase_app = firebase_admin.get_app()
-    except ValueError:
-        _firebase_app = firebase_admin.initialize_app(cred)
-    return _firebase_app
+    if raw:
+        try:
+            info = json.loads(raw)
+            cred = credentials.Certificate(info)
+            try:
+                _firebase_app = firebase_admin.get_app()
+            except ValueError:
+                _firebase_app = firebase_admin.initialize_app(cred)
+            logger.info(
+                "Firebase Admin ready (project_id=%s)",
+                info.get("project_id"),
+            )
+            return _firebase_app
+        except Exception:
+            logger.exception("FIREBASE_CREDENTIALS_JSON failed to initialize")
+
+    # 2) Local file fallback
+    cred_path = (
+        os.environ.get("FIREBASE_CREDENTIALS_PATH")
+        or getattr(settings, "FIREBASE_CREDENTIALS_PATH", "")
+        or ""
+    )
+    if cred_path and os.path.isfile(cred_path):
+        try:
+            cred = credentials.Certificate(cred_path)
+            try:
+                _firebase_app = firebase_admin.get_app()
+            except ValueError:
+                _firebase_app = firebase_admin.initialize_app(cred)
+            logger.info("Firebase Admin ready from file %s", cred_path)
+            return _firebase_app
+        except Exception:
+            logger.exception("Firebase file credentials failed")
+
+    logger.warning(
+        "Firebase Admin not configured (JSON len=%s, path=%s)",
+        len(os.environ.get("FIREBASE_CREDENTIALS_JSON") or ""),
+        cred_path,
+    )
+    return None
 
 
 class FirebaseAuthentication(authentication.BaseAuthentication):
-    """
-    Authorization: Bearer <Firebase ID token>
-
-    - No header → anonymous (None) so public routes (catalog) work.
-    - Invalid/expired token → anonymous (None), not 403 on public routes.
-      Protected views still return 403 via IsAuthenticated.
-    - Valid token → local User (created on first login).
-    """
+    """Authorization: Bearer <Firebase ID token> → Django User."""
 
     def authenticate(self, request):
         auth_header = request.META.get("HTTP_AUTHORIZATION", "")
@@ -54,8 +80,9 @@ class FirebaseAuthentication(authentication.BaseAuthentication):
 
         app = get_firebase_app()
         if app is None:
-            # Don't hard-fail public endpoints when Admin SDK isn't configured
-            logger.warning("Bearer token present but Firebase Admin not configured.")
+            logger.warning(
+                "Bearer token present but Firebase Admin not configured."
+            )
             return None
 
         try:
@@ -71,7 +98,7 @@ class FirebaseAuthentication(authentication.BaseAuthentication):
         email = decoded.get("email", "") or ""
         name = decoded.get("name", "") or ""
 
-        user, _created = User.objects.get_or_create(
+        user, created = User.objects.get_or_create(
             firebase_uid=uid,
             defaults={
                 "username": uid,
@@ -82,9 +109,12 @@ class FirebaseAuthentication(authentication.BaseAuthentication):
                 ),
             },
         )
+        if created:
+            logger.info("Created Django user uid=%s email=%s", uid, email)
 
         if email and user.email != email:
             user.email = email
             user.save(update_fields=["email"])
 
         return (user, None)
+    
