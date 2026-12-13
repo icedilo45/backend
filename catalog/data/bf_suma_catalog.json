@@ -1,0 +1,350 @@
+{
+  "brand": "BF Suma",
+  "currency": "GHS",
+  "price_note": "Approximate retail ranges for Ghana market planning. Replace with your exact wholesale/retail prices before going live.",
+  "image_note": "Product photos are trademarked by BF Suma. Download official pack shots from your distributor or shop.bfsuma.com and upload in Django Admin → Products → Images. Do not hotlink random reseller sites long-term.",
+  "categories": [
+    {
+      "slug": "immune-boosters",
+      "name": "Immune Boosters",
+      "description": "Mushroom extracts, NMN and herbal formulas for daily immunity support.",
+      "sort_order": 0
+    },
+    {
+      "slug": "mens-health",
+      "name": "Men's Health",
+      "description": "Prostate and men's vitality dietary supplements.",
+      "sort_order": 1
+    },
+    {
+      "slug": "womens-health",
+      "name": "Women's Health",
+      "description": "Beauty, calcium and feminine wellness supplements.",
+      "sort_order": 2
+    },
+    {
+      "slug": "bone-joint",
+      "name": "Bone & Joint",
+      "description": "Glucosamine, calcium and joint support formulas.",
+      "sort_order": 3
+    },
+    {
+      "slug": "heart-blood",
+      "name": "Heart & Blood Fit",
+      "description": "Circulation, liver support and cardiovascular wellness.",
+      "sort_order": 4
+    },
+    {
+      "slug": "digestive-health",
+      "name": "Digestive Health",
+      "description": "Probiotics, gut comfort and digestive aids.",
+      "sort_order": 5
+    },
+    {
+      "slug": "weight-management",
+      "name": "Weight Management",
+      "description": "Weight and metabolic support supplements.",
+      "sort_order": 6
+    },
+    {
+      "slug": "kids-health",
+      "name": "Children's Health",
+      "description": "Chewables and formulas for children.",
+      "sort_order": 7
+    },
+    {
+      "slug": "functional-coffee",
+      "name": "Functional Coffee",
+      "description": "Herbal coffees with ginseng, reishi or cordyceps.",
+      "sort_order": 8
+    }
+  ],
+  "products": [
+    {
+      "category_slug": "immune-boosters",
+      "sku": "BFS-YUNZHI-60",
+      "name": "BF Suma Refined Yunzhi Essence",
+      "short_description": "Yunzhi (Coriolus) extract capsules for immune support.",
+      "description": "Dietary supplement with refined Yunzhi mushroom extract. Commonly positioned for immune system support. Follow label dosage. Not a substitute for prescribed medicine.",
+      "price": 180.00,
+      "compare_at_price": 220.00,
+      "pack_size": "60 capsules",
+      "image_hint": "Orange/brown Yunzhi bottle – upload pack shot in admin"
+    },
+    {
+      "category_slug": "immune-boosters",
+      "sku": "BFS-GANODERMA-30",
+      "name": "BF Suma Pure & Broken Ganoderma Spores",
+      "short_description": "Broken ganoderma spore capsules for immunity and vitality.",
+      "description": "Ganoderma lucidum spore powder with broken spore wall for absorption. Dietary supplement. Keep out of reach of children.",
+      "price": 420.00,
+      "compare_at_price": 480.00,
+      "pack_size": "30 capsules",
+      "image_hint": "Brown Pure & Broken Ganoderma Spores box + bottle"
+    },
+    {
+      "category_slug": "immune-boosters",
+      "sku": "BFS-QUAD-REISHI",
+      "name": "BF Suma Quad-Reishi Capsules",
+      "short_description": "Four-mushroom blend: Yunzhi, Ganoderma, Chaga and more.",
+      "description": "Multi-mushroom extract capsules for general wellness and immune support.",
+      "price": 250.00,
+      "compare_at_price": 300.00,
+      "pack_size": "Bottle",
+      "image_hint": "Quad-Reishi pack shot"
+    },
+    {
+      "category_slug": "immune-boosters",
+      "sku": "BFS-NMN-DUO-30",
+      "name": "BF Suma NMN Duo Release",
+      "short_description": "NMN capsules aimed at cellular energy and healthy aging support.",
+      "description": "NMN dietary supplement. Premium segment product. Verify your local landed cost before locking retail price.",
+      "price": 850.00,
+      "compare_at_price": 950.00,
+      "pack_size": "30 capsules/tablets",
+      "image_hint": "NMN Duo / Sharp Mind gold packaging"
+    },
+    {
+      "category_slug": "mens-health",
+      "sku": "BFS-XPOWER-MAN-30",
+      "name": "BF Suma X Power Man Plus Capsules",
+      "short_description": "Men's vitality formula with herbal extracts.",
+      "description": "Men's dietary supplement (often includes botanicals such as epimedium/maca-type blends depending on SKU). For adults only.",
+      "price": 280.00,
+      "compare_at_price": 320.00,
+      "pack_size": "30 capsules",
+      "image_hint": "X Power Man Plus bottle"
+    },
+    {
+      "category_slug": "mens-health",
+      "sku": "BFS-PROSTATE-RELAX",
+      "name": "BF Suma ProstatRelax Capsules",
+      "short_description": "Prostate wellness dietary supplement for men.",
+      "description": "Formulated for prostate comfort and men's urinary wellness as a food supplement. Not a drug.",
+      "price": 220.00,
+      "compare_at_price": 260.00,
+      "pack_size": "30–60 capsules (confirm pack)",
+      "image_hint": "ProstatRelax pack"
+    },
+    {
+      "category_slug": "functional-coffee",
+      "sku": "BFS-XPOWER-COFFEE-8",
+      "name": "BF Suma X Power Coffee",
+      "short_description": "Functional coffee sachets for men.",
+      "description": "Instant herbal coffee blend sold in sachets. Adult use.",
+      "price": 120.00,
+      "compare_at_price": 150.00,
+      "pack_size": "8 sachets",
+      "image_hint": "X Power Coffee box"
+    },
+    {
+      "category_slug": "functional-coffee",
+      "sku": "BFS-GINSENG-COFFEE-4IN1",
+      "name": "BF Suma 4-in-1 Ginseng Coffee",
+      "short_description": "Ginseng herbal coffee mix.",
+      "description": "4-in-1 style ginseng coffee for energy and daily use.",
+      "price": 95.00,
+      "compare_at_price": 120.00,
+      "pack_size": "Box / sachets",
+      "image_hint": "4-in-1 Ginseng Coffee"
+    },
+    {
+      "category_slug": "functional-coffee",
+      "sku": "BFS-REISHI-COFFEE-4IN1",
+      "name": "BF Suma 4-in-1 Reishi Coffee",
+      "short_description": "Reishi mushroom coffee blend.",
+      "description": "Coffee with reishi extract for everyday wellness.",
+      "price": 95.00,
+      "compare_at_price": 120.00,
+      "pack_size": "Box / sachets",
+      "image_hint": "4-in-1 Reishi Coffee"
+    },
+    {
+      "category_slug": "functional-coffee",
+      "sku": "BFS-CORDYCEPS-COFFEE-4IN1",
+      "name": "BF Suma 4-in-1 Cordyceps Coffee",
+      "short_description": "Cordyceps herbal coffee blend.",
+      "description": "Coffee mixed with cordyceps extract.",
+      "price": 95.00,
+      "compare_at_price": 120.00,
+      "pack_size": "Box / sachets",
+      "image_hint": "4-in-1 Cordyceps Coffee"
+    },
+    {
+      "category_slug": "womens-health",
+      "sku": "BFS-FEMINERGY-60",
+      "name": "BF Suma Feminergy Capsules",
+      "short_description": "Grape seed / beauty-oriented capsules for women.",
+      "description": "Women's dietary supplement often marketed with grape seed extract for skin and vitality support.",
+      "price": 200.00,
+      "compare_at_price": 240.00,
+      "pack_size": "60 capsules",
+      "image_hint": "Feminergy bottle"
+    },
+    {
+      "category_slug": "womens-health",
+      "sku": "BFS-FEMICALCIUM-D3",
+      "name": "BF Suma Femicalcium D3",
+      "short_description": "Calcium with vitamin D3 for women.",
+      "description": "Calcium + D3 tablet formula for bone support.",
+      "price": 190.00,
+      "compare_at_price": 230.00,
+      "pack_size": "Bottle",
+      "image_hint": "Femicalcium D3"
+    },
+    {
+      "category_slug": "bone-joint",
+      "sku": "BFS-ARTHROXTRA-60",
+      "name": "BF Suma ArthroXtra Tablets",
+      "short_description": "Glucosamine and chondroitin joint support tablets.",
+      "description": "Bone and joint dietary supplement with glucosamine and chondroitin.",
+      "price": 320.00,
+      "compare_at_price": 380.00,
+      "pack_size": "60 tablets",
+      "image_hint": "ArthroXtra pack"
+    },
+    {
+      "category_slug": "bone-joint",
+      "sku": "BFS-ZAMINOCAL-60",
+      "name": "BF Suma ZaminoCal Plus Capsules",
+      "short_description": "Calcium, magnesium, zinc and selenium capsules.",
+      "description": "Mineral complex for bone and muscle wellness.",
+      "price": 160.00,
+      "compare_at_price": 190.00,
+      "pack_size": "60 capsules",
+      "image_hint": "ZaminoCal Plus teal bottle"
+    },
+    {
+      "category_slug": "bone-joint",
+      "sku": "BFS-GLUZOJOINT-F",
+      "name": "BF Suma GluzoJoint-F Capsules",
+      "short_description": "Joint care capsules.",
+      "description": "Joint mobility dietary supplement.",
+      "price": 280.00,
+      "compare_at_price": 330.00,
+      "pack_size": "Bottle",
+      "image_hint": "GluzoJoint pack"
+    },
+    {
+      "category_slug": "heart-blood",
+      "sku": "BFS-DETOXILIVE-60",
+      "name": "BF Suma Detoxilive Capsules",
+      "short_description": "Liver and metabolic support herbal capsules.",
+      "description": "Herbal dietary supplement positioned for liver comfort and general detox support.",
+      "price": 170.00,
+      "compare_at_price": 200.00,
+      "pack_size": "60 capsules",
+      "image_hint": "Detoxilive bottle"
+    },
+    {
+      "category_slug": "heart-blood",
+      "sku": "BFS-MICRO2-100",
+      "name": "BF Suma MicrO2 Cycle Tablets",
+      "short_description": "Circulation and oxygen delivery support tablets.",
+      "description": "Tablets aimed at blood circulation support.",
+      "price": 200.00,
+      "compare_at_price": 240.00,
+      "pack_size": "100 tablets",
+      "image_hint": "MicrO2 Cycle"
+    },
+    {
+      "category_slug": "heart-blood",
+      "sku": "BFS-CEREBRAIN-60",
+      "name": "BF Suma CereBrain Tablets",
+      "short_description": "Brain and cardiovascular wellness tablets.",
+      "description": "Dietary supplement for cognitive and circulatory wellness support.",
+      "price": 210.00,
+      "compare_at_price": 250.00,
+      "pack_size": "60 tablets",
+      "image_hint": "CereBrain pack"
+    },
+    {
+      "category_slug": "digestive-health",
+      "sku": "BFS-PROBIO3",
+      "name": "BF Suma Probio 3",
+      "short_description": "Multi-strain probiotic sachets/capsules.",
+      "description": "Probiotic dietary supplement for digestive balance.",
+      "price": 180.00,
+      "compare_at_price": 220.00,
+      "pack_size": "Sachets or bottle (confirm SKU)",
+      "image_hint": "Green Probio3 box"
+    },
+    {
+      "category_slug": "digestive-health",
+      "sku": "BFS-NOVEL-DEPILE-60",
+      "name": "BF Suma Novel Depile Capsules",
+      "short_description": "Citrus-based capsules for hemorrhoid comfort support.",
+      "description": "Natural dietary supplement often used for hemorrhoid comfort. Adult use; not a surgical alternative.",
+      "price": 150.00,
+      "compare_at_price": 180.00,
+      "pack_size": "60 capsules",
+      "image_hint": "Novel Depile"
+    },
+    {
+      "category_slug": "digestive-health",
+      "sku": "BFS-CONSTIRELAX",
+      "name": "BF Suma ConstiRelax Oral Solution",
+      "short_description": "Oral solution sachets for digestive regularity.",
+      "description": "Herbal oral solution for constipation comfort support.",
+      "price": 200.00,
+      "compare_at_price": 240.00,
+      "pack_size": "Sachets",
+      "image_hint": "ConstiRelax"
+    },
+    {
+      "category_slug": "weight-management",
+      "sku": "BFS-EZXLIM",
+      "name": "BF Suma Ez-Xlim Tablets",
+      "short_description": "Weight management dietary tablets.",
+      "description": "Tablets for weight management support with diet and activity.",
+      "price": 260.00,
+      "compare_at_price": 300.00,
+      "pack_size": "90 tablets",
+      "image_hint": "Ez-Xlim"
+    },
+    {
+      "category_slug": "weight-management",
+      "sku": "BFS-VEGGIE",
+      "name": "BF Suma Veggie Veggie",
+      "short_description": "Fermented vegetable enzyme blend.",
+      "description": "Plant enzyme / fermented blend for digestion and metabolic support.",
+      "price": 220.00,
+      "compare_at_price": 260.00,
+      "pack_size": "Bottle",
+      "image_hint": "Veggie Veggie"
+    },
+    {
+      "category_slug": "kids-health",
+      "sku": "BFS-VIT-C-CHEW",
+      "name": "BF Suma Vitamin C Chewable Tablets",
+      "short_description": "Chewable vitamin C for kids and family.",
+      "description": "Vitamin C chewable dietary supplement.",
+      "price": 90.00,
+      "compare_at_price": 110.00,
+      "pack_size": "Bottle",
+      "image_hint": "Vitamin C chewable"
+    },
+    {
+      "category_slug": "kids-health",
+      "sku": "BFS-CA-D3-MILK",
+      "name": "BF Suma Calcium & Vitamin D3 Milk Tablets (Strawberry)",
+      "short_description": "Strawberry flavoured calcium + D3 tablets.",
+      "description": "Calcium and vitamin D3 milk tablets for bone support.",
+      "price": 110.00,
+      "compare_at_price": 130.00,
+      "pack_size": "60 tablets",
+      "image_hint": "Calcium D3 milk tablets"
+    },
+    {
+      "category_slug": "kids-health",
+      "sku": "BFS-BLUEBERRY-VISION",
+      "name": "BF Suma Blueberry Chewable Tablets (Sharp Vision)",
+      "short_description": "Blueberry chewables for eye wellness support.",
+      "description": "Chewable tablets with blueberry extract for vision support.",
+      "price": 120.00,
+      "compare_at_price": 140.00,
+      "pack_size": "90 tablets",
+      "image_hint": "Blueberry Sharp Vision"
+    }
+  ]
+}
