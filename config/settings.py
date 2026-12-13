@@ -1,5 +1,5 @@
 """
-Django settings for NutriPulse / PharmaBulk.
+Django settings for BF Suma / PharmaBulk.
 Local: SQLite when DATABASE_URL is unset.
 Production (Railway): Postgres via DATABASE_URL + gunicorn + WhiteNoise.
 """
@@ -177,7 +177,7 @@ REST_FRAMEWORK = {
 }
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "NutriPulse API",
+    "TITLE": "BF Suma API",
     "DESCRIPTION": "Food supplement mobile pharmacy app",
     "VERSION": "0.1.0",
 }

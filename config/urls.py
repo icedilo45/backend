@@ -14,11 +14,11 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 
 def health(_request):
-    """GET /api/health/ — confirms this NutriPulse backend is running."""
+    """GET /api/health/ — confirms this BF Suma backend is running."""
     return JsonResponse(
         {
             "status": "ok",
-            "app": "NutriPulse",
+            "app": "BF Suma",
             "routes": [
                 "/api/catalog/categories/",
                 "/api/catalog/products/",
