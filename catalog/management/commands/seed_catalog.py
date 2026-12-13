@@ -1,90 +1,168 @@
-"""Seed sample categories and products (B2C retail prices in GHS)."""
-from django.core.management.base import BaseCommand
-from catalog.models import Category, Product
+"""
+Replace demo catalog with BF Suma products from catalog/data/bf_suma_catalog.json.
+
+Usage:
+  python manage.py seed_catalog
+  python manage.py seed_catalog --keep-old   # do not deactivate/delete previous products
+"""
+from __future__ import annotations
+
+import json
 from decimal import Decimal
+from pathlib import Path
+
+from django.core.management.base import BaseCommand
+from django.db.models import Count
+
+from catalog.models import Category, Product
 
 
 class Command(BaseCommand):
-    help = "Seed sample food-supplement categories and products (GHS retail)"
+    help = "Seed BF Suma categories and products (GHS dummy retail prices)"
+
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--keep-old",
+            action="store_true",
+            help="Do not deactivate/remove products that are not in the BF Suma JSON",
+        )
 
     def handle(self, *args, **options):
-        self.stdout.write("Seeding catalog (B2C)...")
+        data_path = (
+            Path(__file__).resolve().parents[2] / "data" / "bf_suma_catalog.json"
+        )
+        if not data_path.is_file():
+            self.stderr.write(self.style.ERROR(f"Missing catalog file: {data_path}"))
+            return
 
-        data = [
-            {
-                "name": "Vitamins & Minerals",
-                "products": [
-                    ("Vitamin C 1000mg Tablets", "VIT-C-1000", "55.00", "75.00", "box of 30", 120, "High-potency vitamin C for immune support", "Nature's Way GH"),
-                    ("Multivitamin Adult Complete", "MULTI-ADULT", "85.00", "110.00", "bottle of 60", 90, "Daily multivitamin with minerals", "PharmaCare Ghana"),
-                    ("Vitamin D3 2000 IU", "VIT-D3-2000", "65.00", None, "bottle of 90 softgels", 80, "Supports bone health and immunity", "NutriLife"),
-                ],
-            },
-            {
-                "name": "Omega & Fish Oils",
-                "products": [
-                    ("Omega-3 Fish Oil 1000mg", "OMG3-1000", "120.00", "150.00", "bottle of 60", 70, "EPA & DHA for heart and brain health", "OceanPure"),
-                    ("Cod Liver Oil Capsules", "CLO-CAP", "52.00", None, "bottle of 100", 60, "Traditional cod liver oil with vitamins A & D", "Nordic Health"),
-                ],
-            },
-            {
-                "name": "Herbal & Traditional",
-                "products": [
-                    ("Moringa Leaf Capsules", "MOR-LEAF", "40.00", "55.00", "bottle of 60", 200, "Pure Moringa oleifera leaf powder capsules", "Green Ghana Naturals"),
-                    ("Bitter Leaf Extract", "BIT-LEAF", "32.00", None, "bottle of 30", 150, "Traditional bitter leaf herbal extract", "Heritage Herbs"),
-                ],
-            },
-            {
-                "name": "Immunity Boosters",
-                "products": [
-                    ("Zinc + Vitamin C Complex", "ZNC-VITC", "58.00", "72.00", "box of 30", 100, "Zinc gluconate with vitamin C", "ImmunoPlus"),
-                    ("Elderberry Syrup Adult", "ELD-SYR", "70.00", None, "bottle 250ml", 50, "Elderberry extract syrup for immune support", "BerryWell"),
-                ],
-            },
-            {
-                "name": "Digestive Health",
-                "products": [
-                    ("Probiotic 10 Billion CFU", "PROB-10B", "95.00", "120.00", "bottle of 30", 80, "Multi-strain probiotic for gut health", "GutCare Labs"),
-                    ("Digestive Enzyme Complex", "DIG-ENZ", "78.00", None, "bottle of 60", 65, "Broad-spectrum digestive enzymes", "EnzyHealth"),
-                ],
-            },
-        ]
+        payload = json.loads(data_path.read_text(encoding="utf-8"))
+        categories = payload.get("categories") or []
+        products = payload.get("products") or []
 
-        created_cats = created_prods = 0
-        for idx, cat_data in enumerate(data):
-            cat, created = Category.objects.get_or_create(
-                name=cat_data["name"],
-                defaults={
-                    "description": f"{cat_data['name']} food supplements",
-                    "sort_order": idx,
-                    "is_active": True,
-                },
+        self.stdout.write("Loading BF Suma catalog from JSON...")
+
+        if not options["keep_old"]:
+            self._clear_demo_catalog()
+
+        cat_by_slug: dict[str, Category] = {}
+        created_cats = updated_cats = 0
+        for idx, c in enumerate(categories):
+            slug = c["slug"]
+            defaults = {
+                "name": c["name"],
+                "description": c.get("description") or "",
+                "sort_order": c.get("sort_order", idx),
+                "is_active": True,
+            }
+            cat, created = Category.objects.update_or_create(
+                slug=slug,
+                defaults=defaults,
             )
+            # If slug field was blank historically, also match by name
+            if not created and cat.name != c["name"]:
+                cat.name = c["name"]
+                cat.save(update_fields=["name"])
+            cat_by_slug[slug] = cat
             if created:
                 created_cats += 1
+            else:
+                updated_cats += 1
 
-            for name, sku, price, wholesale, unit, stock, short, mfr in cat_data["products"]:
-                _, p_created = Product.objects.get_or_create(
-                    sku=sku,
-                    defaults={
-                        "category": cat,
-                        "name": name,
-                        "price": Decimal(price),
-                        "wholesale_price": Decimal(wholesale) if wholesale else None,
-                        "unit": unit,
-                        "min_order_qty": 1,
-                        "stock_quantity": stock,
-                        "short_description": short,
-                        "description": short + ". Available without prescription in Ghana.",
-                        "manufacturer": mfr,
-                        "country_of_origin": "Ghana / Imported",
-                        "is_active": True,
-                    },
+        created_prods = updated_prods = 0
+        for p in products:
+            cat = cat_by_slug.get(p["category_slug"])
+            if not cat:
+                self.stderr.write(
+                    self.style.WARNING(
+                        f"Skip product {p.get('sku')}: unknown category {p.get('category_slug')}"
+                    )
                 )
-                if p_created:
-                    created_prods += 1
+                continue
+
+            price = Decimal(str(p.get("price", "0")))
+            compare = p.get("compare_at_price")
+            compare_dec = Decimal(str(compare)) if compare not in (None, "") else None
+            unit = p.get("pack_size") or p.get("unit") or "unit"
+            short = (p.get("short_description") or "")[:300]
+            description = p.get("description") or short
+
+            defaults = {
+                "category": cat,
+                "name": p["name"],
+                "price": price,
+                "compare_at_price": compare_dec,
+                "wholesale_price": None,
+                "unit": unit[:40],
+                "min_order_qty": 1,
+                "stock_quantity": int(p.get("stock_quantity") or 50),
+                "short_description": short,
+                "description": description,
+                "manufacturer": "BF Suma",
+                "country_of_origin": "USA / Hong Kong (imported)",
+                "is_active": True,
+            }
+            obj, created = Product.objects.update_or_create(
+                sku=p["sku"],
+                defaults=defaults,
+            )
+            # ensure slug stays stable when name changes
+            if not obj.slug:
+                obj.save()
+            if created:
+                created_prods += 1
+            else:
+                updated_prods += 1
 
         self.stdout.write(
             self.style.SUCCESS(
-                f"Done. Categories created: {created_cats}, Products created: {created_prods}"
+                f"BF Suma seed done. "
+                f"Categories +{created_cats}/~{updated_cats}, "
+                f"Products +{created_prods}/~{updated_prods}."
             )
+        )
+        self.stdout.write(
+            "Prices are dummy GHS values — update in Admin or JSON before go-live."
+        )
+        self.stdout.write(
+            "Upload pack photos in Admin → Products (image_hint is only a note in JSON)."
+        )
+
+    def _clear_demo_catalog(self):
+        """
+        Remove or deactivate old demo products.
+        Products linked to OrderItem cannot be deleted (PROTECT) → deactivate.
+        """
+        try:
+            from orders.models import OrderItem
+
+            referenced = set(
+                OrderItem.objects.values_list("product_id", flat=True).distinct()
+            )
+        except Exception:
+            referenced = set()
+
+        qs = Product.objects.all()
+        deletable = qs.exclude(id__in=referenced) if referenced else qs
+        deleted_count, _ = deletable.delete()
+        deactivated = 0
+        if referenced:
+            deactivated = Product.objects.filter(id__in=referenced).update(
+                is_active=False
+            )
+
+        # Drop empty categories (no products left)
+        empty_cats = Category.objects.annotate(n=Count("products")).filter(n=0)
+        empty_deleted, _ = empty_cats.delete()
+
+        # Deactivate leftover categories that still have only inactive products
+        Category.objects.exclude(
+            id__in=Product.objects.filter(is_active=True).values_list(
+                "category_id", flat=True
+            )
+        ).update(is_active=False)
+
+        self.stdout.write(
+            f"Cleared demo catalog: deleted {deleted_count} products, "
+            f"deactivated {deactivated} (in orders), "
+            f"removed {empty_deleted} empty categories."
         )
