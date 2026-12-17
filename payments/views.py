@@ -96,7 +96,7 @@ class PaystackReturnRedirectView(APIView):
     Paystack only accepts http(s) callback URLs in the dashboard.
     This page receives the browser after payment and deep-links into the app:
 
-        pharmabulk://payment-callback?reference=...&trxref=...
+        bf-suma://payment-callback?reference=...&trxref=...
 
     Use your public HTTPS origin, e.g.:
       https://xxx.ngrok-free.dev/api/payments/callback/
@@ -107,7 +107,7 @@ class PaystackReturnRedirectView(APIView):
     def get(self, request):
         params = request.GET.dict()
         qs = urlencode(params) if params else ""
-        deep_link = "pharmabulk://payment-callback"
+        deep_link = "bf-suma://payment-callback"
         if qs:
             deep_link = f"{deep_link}?{qs}"
 
@@ -118,14 +118,14 @@ class PaystackReturnRedirectView(APIView):
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta http-equiv="refresh" content="0;url={deep_link}"/>
-  <title>Returning to PharmaBulk…</title>
+  <title>Returning to Bf Suma Ghana…</title>
   <style>
     body {{ font-family: system-ui, sans-serif; text-align: center; padding: 48px 16px; }}
     a {{ color: #0D9488; font-weight: 600; }}
   </style>
 </head>
 <body>
-  <p>Payment received. Returning to <strong>PharmaBulk</strong>…</p>
+  <p>Payment received. Returning to <strong>Bf Suma Ghana</strong>…</p>
   <p><a href="{deep_link}">Tap here if the app does not open</a></p>
   <script>window.location.replace({deep_link!r});</script>
 </body>

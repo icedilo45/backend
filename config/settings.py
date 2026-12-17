@@ -1,5 +1,5 @@
 """
-Django settings for BF Suma / PharmaBulk.
+Django settings for BF Suma.
 Local: SQLite when DATABASE_URL is unset.
 Production (Railway): Postgres via DATABASE_URL + gunicorn + WhiteNoise.
 """
@@ -52,7 +52,7 @@ else:
 
 _csrf = os.getenv(
     "CSRF_TRUSTED_ORIGINS",
-    "https://backend-production-4fb2f65f.up.railway.app",
+    "https://bf-suma-5obc.onrender.com",
 )
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in _csrf.split(",") if o.strip()]
 
