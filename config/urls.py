@@ -33,6 +33,7 @@ def health(_request):
 
 
 urlpatterns = [
+    path("", health, name="root"),
     path("admin/", admin.site.urls),
     path("staff/", staff_dashboard, name="staff-dashboard"),
     path("staff/orders/", staff_order_list, name="staff-orders"),
