@@ -40,7 +40,7 @@ SECRET_KEY = config(
 DEBUG = os.getenv("DEBUG", "True").lower() in ("true", "1", "yes")
 
 _allowed = os.getenv(
-    "ALLOWED_HOSTS", "localhost,127.0.0.1,10.0.2.2,backend-production-4fb2f65f.up.railway.app"
+    "ALLOWED_HOSTS", "localhost,127.0.0.1,10.0.2.2,backend-production-4fb2f65f.up.railway.app,bf-suma-5obc.onrender.com"
 )
 ALLOWED_HOSTS = [h.strip() for h in _allowed.split(",") if h.strip()]
 if DEBUG:
@@ -149,6 +149,13 @@ STORAGES = {
 }
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+MEDIA_ROOT.mkdir(parents=True, exist_ok=True)
+
+# Keep product photos small(resize before Admin upload ~2MB max per file)
+DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
+FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
+# SERVE_MEDIA=true on Render free so /media/ works without S3 (files lost on redeploy)
+SERVE_MEDIA = os.getenv("SERVE_MEDIA", "true").lower() in ("1", "true", "yes")
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -178,7 +185,7 @@ REST_FRAMEWORK = {
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "BF Suma API",
-    "DESCRIPTION": "Food supplement mobile pharmacy app",
+    "DESCRIPTION": "Food supplement mobile purchase app",
     "VERSION": "0.1.0",
 }
 

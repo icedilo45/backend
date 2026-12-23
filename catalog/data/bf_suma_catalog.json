@@ -1,8 +1,8 @@
 {
   "brand": "BF Suma",
   "currency": "GHS",
-  "price_note": "Approximate retail ranges for Ghana market planning. Replace with your exact wholesale/retail prices before going live.",
-  "image_note": "Product photos are trademarked by BF Suma. Download official pack shots from your distributor or shop.bfsuma.com and upload in Django Admin → Products → Images. Do not hotlink random reseller sites long-term.",
+  "price_note": "Approximate Retail Prices for BF Suma products. Any additional price(s) is the app services and delivery cost. No delivery cost for customers pick product from our pickup point(s).",
+  "image_note": "Product photos are trademarked by BF Suma. Upload photos in Django Admin → Products → Images.",
   "categories": [
     {
       "slug": "immune-boosters",
@@ -69,7 +69,7 @@
       "price": 180.00,
       "compare_at_price": 220.00,
       "pack_size": "60 capsules",
-      "image_hint": "Orange/brown Yunzhi bottle – upload pack shot in admin"
+      "image_hint": "Orange/brown Yunzhi bottle"
     },
     {
       "category_slug": "immune-boosters",

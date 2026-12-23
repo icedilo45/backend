@@ -2,10 +2,25 @@ from rest_framework import serializers
 from .models import Category, Product, ProductImage
 
 
+def absolute_media_url(request, file_field):
+    """Build a full https://… URL the mobile app can load."""
+    if not file_field:
+        return None
+    url = file_field.url
+    if request is not None:
+        return request.build_absolute_uri(url)
+    return url
+    
+
 class ProductImageSerializer(serializers.ModelSerializer):
+    image = serializers.SerializerMethodField()
+    
     class Meta:
         model = ProductImage
         fields = ["id", "image", "alt_text", "is_primary", "sort_order"]
+
+    def get_image(self, obj):
+        return absolute_media_url(self._context.get('request'), obj.image)
 
 
 class CategoryListSerializer(serializers.ModelSerializer):
@@ -29,10 +44,7 @@ class CategoryListSerializer(serializers.ModelSerializer):
         return obj.products.filter(is_active=True).count()
 
     def get_image_url(self, obj):
-        request = self.context.get("request")
-        if obj.image and request:
-            return request.build_absolute_uri(obj.image.url)
-        return None
+        return absolute_media_url(self.context.get('request'), obj.image)
 
 
 class CategoryDetailSerializer(CategoryListSerializer):
@@ -42,7 +54,7 @@ class CategoryDetailSerializer(CategoryListSerializer):
         fields = CategoryListSerializer.Meta.fields + ["children"]
 
     def get_children(self, obj):
-        qs = obj.children.filter(is_active=True)
+        qs = obj.children.filter(is_active=True).order_by('sort_order', 'name')
         return CategoryListSerializer(qs, many=True, context=self.context).data
 
 
@@ -72,11 +84,10 @@ class ProductListSerializer(serializers.ModelSerializer):
         ]
 
     def get_primary_image(self, obj):
-        request = self.context.get("request")
         img = obj.images.filter(is_primary=True).first() or obj.images.first()
-        if img and request:
-            return request.build_absolute_uri(img.image.url)
-        return None
+        if not img:
+            return None
+        return absolute_media_url(self.context.get('request'), img.image)
 
 
 class ProductDetailSerializer(ProductListSerializer):

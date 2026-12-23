@@ -33,7 +33,6 @@ def health(_request):
 
 
 urlpatterns = [
-    path("", health, name="root"),
     path("admin/", admin.site.urls),
     path("staff/", staff_dashboard, name="staff-dashboard"),
     path("staff/orders/", staff_order_list, name="staff-orders"),
@@ -49,5 +48,8 @@ urlpatterns = [
     path("api/payments/", include("payments.urls")),
 ]
 
-if settings.DEBUG:
+_server_media = settings.DEBUG or str(
+    __import__('os').environ.get('SERVE_MEDIA', 'true')
+).lower() in ('1', 'true', 'yes')
+if _server_media:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
