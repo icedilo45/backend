@@ -8,7 +8,6 @@ from orders.dashboard_views import (
     reports as staff_reports,
 )
 from django.conf import settings
-from django.conf.urls.static import static
 from django.http import JsonResponse
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
@@ -48,8 +47,21 @@ urlpatterns = [
     path("api/payments/", include("payments.urls")),
 ]
 
-_server_media = settings.DEBUG or str(
-    __import__('os').environ.get('SERVE_MEDIA', 'true')
-).lower() in ('1', 'true', 'yes')
-if _server_media:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+# static() is a no-op when DEBUG=False — use serve() so /media/ works on Render
+from django.urls import re_path
+from django.views.static import serve as media_serve
+import os
+
+_serve_media = settings.DEBUG or os.getenv("SERVE_MEDIA", "true").lower() in (
+    "1",
+    "true",
+    "yes",
+)
+if _serve_media:
+    urlpatterns += [
+        re_path(
+            r"^media/(?P<path>.*)$",
+            media_serve,
+            {"document_root": settings.MEDIA_ROOT},
+        ),
+    ]
