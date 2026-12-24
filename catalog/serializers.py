@@ -10,17 +10,17 @@ def absolute_media_url(request, file_field):
     if request is not None:
         return request.build_absolute_uri(url)
     return url
-    
+
 
 class ProductImageSerializer(serializers.ModelSerializer):
     image = serializers.SerializerMethodField()
-    
+
     class Meta:
         model = ProductImage
         fields = ["id", "image", "alt_text", "is_primary", "sort_order"]
 
     def get_image(self, obj):
-        return absolute_media_url(self._context.get('request'), obj.image)
+        return absolute_media_url(self.context.get("request"), obj.image)
 
 
 class CategoryListSerializer(serializers.ModelSerializer):
@@ -44,7 +44,7 @@ class CategoryListSerializer(serializers.ModelSerializer):
         return obj.products.filter(is_active=True).count()
 
     def get_image_url(self, obj):
-        return absolute_media_url(self.context.get('request'), obj.image)
+        return absolute_media_url(self.context.get("request"), obj.image)
 
 
 class CategoryDetailSerializer(CategoryListSerializer):
@@ -54,7 +54,7 @@ class CategoryDetailSerializer(CategoryListSerializer):
         fields = CategoryListSerializer.Meta.fields + ["children"]
 
     def get_children(self, obj):
-        qs = obj.children.filter(is_active=True).order_by('sort_order', 'name')
+        qs = obj.children.filter(is_active=True).order_by("sort_order", "name")
         return CategoryListSerializer(qs, many=True, context=self.context).data
 
 
@@ -87,7 +87,7 @@ class ProductListSerializer(serializers.ModelSerializer):
         img = obj.images.filter(is_primary=True).first() or obj.images.first()
         if not img:
             return None
-        return absolute_media_url(self.context.get('request'), img.image)
+        return absolute_media_url(self.context.get("request"), img.image)
 
 
 class ProductDetailSerializer(ProductListSerializer):

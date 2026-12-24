@@ -9,14 +9,14 @@ class ProductImageInline(admin.TabularInline):
     fields = ('image', 'alt_text', 'is_primary', 'sort_order', 'preview')
     readonly_fields = ('preview',)
     
-    @admin.display(description='preview')
+    @admin.display(description="Preview")
     def preview(self, obj):
         if obj.pk and obj.image:
             return format_html(
-                '<img src="{}" style="max-height:64px;max-width:64px;obj-fit:contain;" />',
+                '<img src="{}" style="max-height:64px;max-width:64px;object-fit:contain;" />',
                 obj.image.url,
             )
-        return '—'
+        return "—"
 
 
 @admin.register(Category)
