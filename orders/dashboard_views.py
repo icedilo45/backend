@@ -170,7 +170,7 @@ def order_list(request):
             "orders": qs[:100],
             "status": status,
             "q": q,
-            "status_choices": [c[0] for c in Order.STATUS_CHOICES],
+            "status_choices": Order.STATUS_CHOICES,
             "is_owner": request.user.is_owner,
         },
     )
