@@ -1,0 +1,21 @@
+{% extends "staff/base.html" %}
+{% block title %}Staff login — BF Suma{% endblock %}
+{% block content %}
+<div style="max-width:400px;margin:48px auto">
+  <h1>Staff login</h1>
+  <p class="muted">For shop staff and owners only. Customers use the mobile app.</p>
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+  <form method="post" class="card" style="display:flex;flex-direction:column;gap:12px">
+    {% csrf_token %}
+    <label>
+      <span class="label">Username or email</span>
+      <input name="username" required autocomplete="username" style="width:100%;margin-top:4px"/>
+    </label>
+    <label>
+      <span class="label">Password</span>
+      <input type="password" name="password" required autocomplete="current-password" style="width:100%;margin-top:4px"/>
+    </label>
+    <button type="submit">Sign in</button>
+  </form>
+</div>
+{% endblock %}

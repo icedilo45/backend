@@ -3,41 +3,28 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>{% block title %}Staff{% endblock %} · BF Suma</title>
+  <title>{% block title %}BF Suma Staff{% endblock %}</title>
   <style>
     :root {
-      --teal: #0D9488;
-      --teal-dark: #0F766E;
-      --bg: #F1F5F9;
-      --card: #fff;
-      --text: #0F172A;
-      --muted: #64748B;
-      --border: #E2E8F0;
-      --danger: #DC2626;
+      --teal: #0D9488; --teal-dark: #0F766E; --bg: #F8FAFC; --card: #fff;
+      --border: #E2E8F0; --text: #0F172A; --muted: #64748B; --danger: #DC2626;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0; font-family: system-ui, -apple-system, Segoe UI, sans-serif;
-      background: var(--bg); color: var(--text);
-    }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
     header {
-      background: var(--teal); color: #fff; padding: 12px 20px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      flex-wrap: wrap;
+      background: #0F172A; color: #fff; padding: 12px 20px;
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
     }
-    header a { color: #fff; text-decoration: none; font-weight: 600; margin-right: 14px; opacity: 0.9; }
-    header a.active, header a:hover { opacity: 1; text-decoration: underline; }
-    header .brand { font-size: 18px; font-weight: 800; margin-right: 20px; }
-    main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 40px; }
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 24px; }
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 14px 16px;
-    }
-    .card .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .card .value { font-size: 22px; font-weight: 800; margin-top: 4px; color: var(--teal-dark); }
+    header a { color: #CBD5E1; text-decoration: none; margin-right: 12px; font-size: 14px; }
+    header a.active, header a:hover { color: #fff; }
+    .brand { font-weight: 800; color: #5EEAD4; margin-right: 16px; }
+    main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
     h1 { font-size: 22px; margin: 0 0 16px; }
-    h2 { font-size: 16px; margin: 24px 0 10px; }
+    h2 { font-size: 16px; margin: 20px 0 10px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .card .label { font-size: 12px; color: var(--muted); text-transform: uppercase; font-weight: 600; }
+    .card .value { font-size: 22px; font-weight: 800; margin-top: 4px; }
     table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
     th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; }
     th { background: #F8FAFC; color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
@@ -60,28 +47,40 @@
       text-decoration: none; display: inline-block;
     }
     button.secondary, .btn.secondary { background: #334155; }
+    button.danger, .btn.danger { background: var(--danger); }
     .muted { color: var(--muted); font-size: 13px; }
     .error { background: #FEF2F2; color: var(--danger); padding: 10px; border-radius: 8px; margin-bottom: 12px; }
+    .ok { background: #ECFDF5; color: #065F46; padding: 10px; border-radius: 8px; margin-bottom: 12px; }
     .maps a { margin-right: 8px; }
     code.copy {
       display: block; background: #F1F5F9; padding: 10px; border-radius: 8px;
       font-family: ui-monospace, monospace; margin: 8px 0; word-break: break-all;
     }
   </style>
+  {% block extra_head %}{% endblock %}
 </head>
 <body>
+  {% if request.user.is_authenticated %}
   <header>
     <div>
       <span class="brand">BF Suma Staff</span>
       <a href="{% url 'staff-dashboard' %}" class="{% if nav == 'dashboard' %}active{% endif %}">Dashboard</a>
       <a href="{% url 'staff-orders' %}" class="{% if nav == 'orders' %}active{% endif %}">Orders</a>
       <a href="{% url 'staff-reports' %}" class="{% if nav == 'reports' %}active{% endif %}">Reports</a>
+      {% if is_owner or request.user.is_owner %}
+      <a href="{% url 'staff-team' %}" class="{% if nav == 'team' %}active{% endif %}">Team</a>
+      <a href="/admin/">Catalog admin</a>
+      {% endif %}
     </div>
     <div>
-      <a href="/admin/">Django Admin</a>
-      <a href="/admin/logout/">Log out</a>
+      <span class="muted" style="color:#94A3B8;margin-right:10px">{{ request.user.email|default:request.user.username }}</span>
+      <form method="post" action="{% url 'staff-logout' %}" style="display:inline">
+        {% csrf_token %}
+        <button type="submit" class="secondary" style="padding:6px 10px">Log out</button>
+      </form>
     </div>
   </header>
+  {% endif %}
   <main>
     {% block content %}{% endblock %}
   </main>

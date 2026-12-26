@@ -1,0 +1,76 @@
+{% extends "staff/base.html" %}
+{% block title %}Team — BF Suma{% endblock %}
+{% block content %}
+<h1>Team</h1>
+<p class="muted">Owners can add staff. Staff cannot change products, prices, or stock (use Catalog admin as owner only).</p>
+{% if error %}<div class="error">{{ error }}</div>{% endif %}
+{% if message %}<div class="ok">{{ message }}</div>{% endif %}
+
+<h2>Add staff / owner</h2>
+<form method="post" class="card" style="display:grid;gap:10px;max-width:480px">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="create"/>
+  <input name="first_name" placeholder="First name"/>
+  <input name="last_name" placeholder="Last name"/>
+  <input name="email" type="email" required placeholder="Email"/>
+  <input name="password" type="password" required minlength="8" placeholder="Temporary password (min 8)"/>
+  <select name="role">
+    <option value="staff">Staff (fulfillment only)</option>
+    <option value="owner">Owner (full access)</option>
+  </select>
+  <button type="submit">Create account</button>
+</form>
+
+<h2>Members</h2>
+<table>
+  <thead>
+    <tr><th>Name</th><th>Email</th><th>Role</th><th>Active</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for u in team_users %}
+    <tr>
+      <td>{{ u.first_name }} {{ u.last_name }}</td>
+      <td>{{ u.email }}<br><span class="muted">@{{ u.username }}</span></td>
+      <td><span class="badge">{{ u.role }}</span></td>
+      <td>{% if u.is_active %}Yes{% else %}No{% endif %}</td>
+      <td>
+        {% if u.pk != request.user.pk %}
+        <form method="post" style="display:inline">
+          {% csrf_token %}
+          <input type="hidden" name="user_id" value="{{ u.pk }}"/>
+          {% if u.is_active %}
+          <input type="hidden" name="action" value="deactivate"/>
+          <button type="submit" class="danger">Deactivate</button>
+          {% else %}
+          <input type="hidden" name="action" value="activate"/>
+          <button type="submit" class="secondary">Activate</button>
+          {% endif %}
+        </form>
+        {% else %}
+        <span class="muted">You</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">No staff yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>Recent activity</h2>
+<table>
+  <thead><tr><th>When</th><th>Who</th><th>Action</th><th>Detail</th></tr></thead>
+  <tbody>
+    {% for a in recent_audit %}
+    <tr>
+      <td class="muted">{{ a.created_at|date:"Y-m-d H:i" }}</td>
+      <td>{{ a.actor.email|default:a.actor_id }}</td>
+      <td>{{ a.action }}</td>
+      <td class="muted">{{ a.detail|truncatechars:80 }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4">No audit entries yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

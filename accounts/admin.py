@@ -1,28 +1,29 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
-from .models import User, PharmacyProfile, Address
+from .models import User, PharmacyProfile, Address, StaffAuditLog
 
 
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
     list_display = (
         "email",
+        "username",
+        "role",
         "firebase_uid",
-        "first_name",
         "phone",
-        "account_type",
         "is_staff",
+        "is_active",
         "date_joined",
     )
-    list_filter = ("account_type", "is_staff", "is_active")
-    search_fields = ("email", "firebase_uid", "first_name", "last_name", "phone")
+    list_filter = ("role", "is_staff", "is_active", "account_type")
+    search_fields = ("email", "username", "firebase_uid", "first_name", "last_name", "phone")
     ordering = ("-date_joined",)
     readonly_fields = ("date_joined", "last_login")
 
     fieldsets = (
         (None, {"fields": ("username", "password")}),
         ("Personal", {"fields": ("first_name", "last_name", "email", "phone")}),
-        ("Firebase / Ghana", {"fields": ("firebase_uid", "account_type")}),
+        ("Access", {"fields": ("role", "firebase_uid", "account_type")}),
         (
             "Permissions",
             {
@@ -45,10 +46,9 @@ class UserAdmin(BaseUserAdmin):
                 "classes": ("wide",),
                 "fields": (
                     "username",
-                    "firebase_uid",
                     "email",
                     "phone",
-                    "account_type",
+                    "role",
                     "password1",
                     "password2",
                     "is_staff",
@@ -75,3 +75,25 @@ class PharmacyProfileAdmin(admin.ModelAdmin):
     )
     list_filter = ("verification_status",)
     search_fields = ("business_name", "registration_number")
+
+
+@admin.register(StaffAuditLog)
+class StaffAuditLogAdmin(admin.ModelAdmin):
+    list_display = ("created_at", "actor", "action", "object_type", "object_id")
+    list_filter = ("action",)
+    search_fields = ("detail", "object_id", "actor__email")
+    readonly_fields = (
+        "actor",
+        "action",
+        "object_type",
+        "object_id",
+        "detail",
+        "ip_address",
+        "created_at",
+    )
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False

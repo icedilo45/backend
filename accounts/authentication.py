@@ -13,61 +13,104 @@ logger = logging.getLogger(__name__)
 _firebase_app = None
 
 
+def _load_service_account_dict():
+    """Load Firebase service account from env JSON (Railway) or local file."""
+    # Prefer process env (always current on Railway), then Django settings
+    for key in (
+        "FIREBASE_CREDENTIALS_JSON",
+        "FIREBASE_SERVICE_ACCOUNT_JSON",
+        "GOOGLE_APPLICATION_CREDENTIALS_JSON",
+    ):
+        raw = (os.environ.get(key) or "").strip()
+        if not raw:
+            raw = (getattr(settings, key, None) or "")
+            if isinstance(raw, str):
+                raw = raw.strip()
+            else:
+                raw = ""
+        if not raw:
+            continue
+
+        # Remove accidental wrapping quotes from dashboard paste
+        if len(raw) >= 2 and raw[0] == raw[-1] and raw[0] in ("'", '"'):
+            if not raw.startswith("{"):
+                raw = raw[1:-1].strip()
+
+        try:
+            info = json.loads(raw)
+        except json.JSONDecodeError as exc:
+            logger.warning(
+                "%s is not valid JSON: %s (length=%s)", key, exc, len(raw)
+            )
+            continue
+
+        if isinstance(info, dict) and info.get("type") == "service_account":
+            logger.info(
+                "Firebase Admin: loaded from %s (project_id=%s)",
+                key,
+                info.get("project_id"),
+            )
+            return info
+        logger.warning("%s JSON is not a service_account object", key)
+
+    # Local file fallback
+    candidates = [
+        os.environ.get("FIREBASE_CREDENTIALS_PATH", ""),
+        os.environ.get("GOOGLE_APPLICATION_CREDENTIALS", ""),
+        getattr(settings, "FIREBASE_CREDENTIALS_PATH", "") or "",
+        "/app/firebase-service-account.json",
+    ]
+    base = getattr(settings, "BASE_DIR", None)
+    if base is not None:
+        candidates.append(str(base / "firebase-service-account.json"))
+
+    for path in candidates:
+        path = (path or "").strip()
+        if not path or not os.path.isfile(path):
+            continue
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                info = json.load(f)
+            if isinstance(info, dict) and info.get("type") == "service_account":
+                logger.info("Firebase Admin: loaded from file %s", path)
+                return info
+        except Exception as exc:
+            logger.warning("Could not read %s: %s", path, exc)
+
+    return None
+
+
 def get_firebase_app():
     global _firebase_app
     if _firebase_app is not None:
         return _firebase_app
 
-    # 1) Railway / production: full JSON in env
-    raw = (os.environ.get("FIREBASE_CREDENTIALS_JSON") or "").strip()
-    if not raw:
-        raw = (getattr(settings, "FIREBASE_CREDENTIALS_JSON", None) or "")
-        raw = raw.strip() if isinstance(raw, str) else ""
+    info = _load_service_account_dict()
+    if not info:
+        logger.warning(
+            "Firebase Admin not configured. "
+            "Set FIREBASE_CREDENTIALS_JSON on the Railway backend service "
+            "(full service-account JSON). "
+            "os.environ has key: %s length: %s",
+            "FIREBASE_CREDENTIALS_JSON" in os.environ,
+            len(os.environ.get("FIREBASE_CREDENTIALS_JSON") or ""),
+        )
+        return None
 
-    if raw:
+    try:
+        cred = credentials.Certificate(info)
         try:
-            info = json.loads(raw)
-            cred = credentials.Certificate(info)
-            try:
-                _firebase_app = firebase_admin.get_app()
-            except ValueError:
-                _firebase_app = firebase_admin.initialize_app(cred)
-            logger.info(
-                "Firebase Admin ready (project_id=%s)",
-                info.get("project_id"),
-            )
-            return _firebase_app
-        except Exception:
-            logger.exception("FIREBASE_CREDENTIALS_JSON failed to initialize")
-
-    # 2) Local file fallback
-    cred_path = (
-        os.environ.get("FIREBASE_CREDENTIALS_PATH")
-        or getattr(settings, "FIREBASE_CREDENTIALS_PATH", "")
-        or ""
-    )
-    if cred_path and os.path.isfile(cred_path):
-        try:
-            cred = credentials.Certificate(cred_path)
-            try:
-                _firebase_app = firebase_admin.get_app()
-            except ValueError:
-                _firebase_app = firebase_admin.initialize_app(cred)
-            logger.info("Firebase Admin ready from file %s", cred_path)
-            return _firebase_app
-        except Exception:
-            logger.exception("Firebase file credentials failed")
-
-    logger.warning(
-        "Firebase Admin not configured (JSON len=%s, path=%s)",
-        len(os.environ.get("FIREBASE_CREDENTIALS_JSON") or ""),
-        cred_path,
-    )
-    return None
+            _firebase_app = firebase_admin.get_app()
+        except ValueError:
+            _firebase_app = firebase_admin.initialize_app(cred)
+        return _firebase_app
+    except Exception:
+        logger.exception("Firebase Admin initialize_app failed")
+        return None
 
 
 class FirebaseAuthentication(authentication.BaseAuthentication):
-    """Authorization: Bearer <Firebase ID token> → Django User."""
+    """Authorization: Bearer <Firebase ID token> → Django User (get_or_create)."""
 
     def authenticate(self, request):
         auth_header = request.META.get("HTTP_AUTHORIZATION", "")
@@ -110,11 +153,12 @@ class FirebaseAuthentication(authentication.BaseAuthentication):
             },
         )
         if created:
-            logger.info("Created Django user uid=%s email=%s", uid, email)
+            logger.info(
+                "Created Django user firebase_uid=%s email=%s", uid, email
+            )
 
         if email and user.email != email:
             user.email = email
             user.save(update_fields=["email"])
 
         return (user, None)
-    

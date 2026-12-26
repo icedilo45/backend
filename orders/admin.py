@@ -2,6 +2,8 @@ from django.contrib import admin, messages
 from django.core.exceptions import ValidationError
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
+from urllib.parse import quote
+
 from .models import Order, OrderItem, Delivery
 
 
@@ -135,39 +137,81 @@ class OrderAdmin(admin.ModelAdmin):
 
     @admin.display(description="Maps / delivery")
     def maps_button(self, obj):
+        """Open GPS in Maps / Waze; copy text for Bolt / Yango."""
         lat = obj.delivery_latitude
         lng = obj.delivery_longitude
         a = obj.shipping_address
+
         if lat is not None and lng is not None:
-            gmaps = f"https://www.google.com/maps/dir/?api=1&destination={lat},{lng}"
-            geo = f"geo:{lat},{lng}?q={lat},{lng}(Delivery)"
-            label = f"GPS {lat}, {lng}"
+            coords = f"{lat},{lng}"
+            gmaps = f"https://www.google.com/maps/dir/?api=1&destination={coords}"
+            waze = f"https://waze.com/ul?ll={coords}&navigate=yes"
+            geo = f"geo:{coords}?q={coords}(Customer)"
+            addr_line = f"{a.street}, {a.city}, {a.region}" if a else ""
         elif a:
-            q = f"{a.street}, {a.city}, {a.region}".replace(" ", "+")
-            gmaps = f"https://www.google.com/maps/dir/?api=1&destination={q}"
-            geo = f"geo:0,0?q={q}"
-            label = f"{a.street}, {a.city}"
+            q = f"{a.street}, {a.city}, {a.region}"
+            q_enc = quote(q)
+            coords = q
+            gmaps = f"https://www.google.com/maps/dir/?api=1&destination={q_enc}"
+            waze = f"https://waze.com/ul?q={q_enc}&navigate=yes"
+            geo = f"geo:0,0?q={q_enc}"
+            addr_line = q
         else:
-            return "—"
+            return "No pin or address on this order"
+
+        extra = (
+            format_html(
+                '<div style="margin-top:6px;color:#475569;font-size:12px;">{}</div>',
+                addr_line,
+            )
+            if addr_line
+            else ""
+        )
+
+        # Use double quotes only inside HTML attributes to avoid Python quote bugs
         return format_html(
-            '<a class="button" href="{}" target="_blank" rel="noopener" '
-            'style="padding:6px 10px;background:#0D9488;color:#fff;'
-            'border-radius:6px;text-decoration:none;margin-right:6px;">'
-            "Open in Google Maps</a>"
-            '<a class="button" href="{}" style="padding:6px 10px;'
-            'background:#334155;color:#fff;border-radius:6px;'
-            'text-decoration:none;">Maps app</a><br>'
-            '<small style="color:#64748b;">{}</small>',
+            (
+                '<div style="line-height:1.6;max-width:420px;">'
+                '<div style="margin-bottom:8px;font-family:monospace;font-size:13px;'
+                "background:#F1F5F9;padding:8px 10px;border-radius:6px;\">"
+                "<strong>Copy for rider apps:</strong><br>"
+                '<input type="text" value="{}" readonly '
+                'onclick="this.select();" '
+                'style="width:100%;margin-top:4px;padding:6px;border:1px solid #CBD5E1;'
+                "border-radius:4px;font-family:monospace;font-size:13px;\" />"
+                '<div style="font-size:11px;color:#64748B;margin-top:4px;">'
+                "Select the box, then Ctrl+C / long-press copy — paste into Bolt, Yango, etc."
+                "</div></div>"
+                '<a class="button" href="{}" target="_blank" rel="noopener" '
+                'style="display:inline-block;padding:6px 10px;margin:2px 4px 2px 0;'
+                "background:#0D9488;color:#fff;border-radius:6px;text-decoration:none;\">"
+                "Google Maps</a>"
+                '<a class="button" href="{}" target="_blank" rel="noopener" '
+                'style="display:inline-block;padding:6px 10px;margin:2px 4px 2px 0;'
+                "background:#33CCFF;color:#0F172A;border-radius:6px;text-decoration:none;\">"
+                "Waze</a>"
+                '<a class="button" href="{}" '
+                'style="display:inline-block;padding:6px 10px;margin:2px 4px 2px 0;'
+                "background:#334155;color:#fff;border-radius:6px;text-decoration:none;\">"
+                "Phone maps (geo)</a>"
+                "{}"
+                "</div>"
+            ),
+            coords,
             gmaps,
+            waze,
             geo,
-            label,
+            extra,
         )
 
     def _set_status(self, request, queryset, status):
+        terminal = getattr(
+            Order, "TERMINAL_STATUSES", frozenset({"delivered", "cancelled", "refunded"})
+        )
         updated = 0
         skipped = 0
         for order in queryset:
-            if order.status in Order.TERMINAL_STATUSES:
+            if order.status in terminal:
                 skipped += 1
                 continue
             try:
@@ -175,10 +219,11 @@ class OrderAdmin(admin.ModelAdmin):
                 if status == "delivered":
                     from django.utils import timezone
 
-                    order.delivered_at = timezone.now()
+                    if hasattr(order, "delivered_at"):
+                        order.delivered_at = timezone.now()
                 order.save()
                 updated += 1
-            except ValueError:
+            except (ValueError, ValidationError):
                 skipped += 1
         self.message_user(
             request,
@@ -210,7 +255,7 @@ class OrderAdmin(admin.ModelAdmin):
         try:
             super().save_model(request, obj, form, change)
         except ValueError as e:
-            raise ValidationError(str(e))
+            raise ValidationError(str(e)) from e
 
 
 @admin.register(Delivery)

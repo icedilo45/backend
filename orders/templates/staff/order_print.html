@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Print {{ order.order_number }}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; padding: 24px; color: #0F172A; }
+    h1 { font-size: 20px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    th, td { border-bottom: 1px solid #E2E8F0; padding: 8px; text-align: left; font-size: 14px; }
+    .muted { color: #64748B; font-size: 13px; }
+    @media print {
+      .no-print { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <p class="no-print"><button onclick="window.print()">Print</button>
+    <a href="{% url 'staff-order-detail' order.id %}">Back</a></p>
+  <h1>BF Suma — Order {{ order.order_number }}</h1>
+  <p class="muted">{{ order.created_at|date:"Y-m-d H:i" }} · {{ order.status }} · GHS {{ order.total }}</p>
+  <p>
+    <strong>Customer</strong><br>
+    {{ order.customer.first_name }} {{ order.customer.last_name }}<br>
+    {{ order.customer.email }} · {{ order.customer.phone|default:"" }}
+  </p>
+  {% if order.shipping_address %}
+  <p>
+    <strong>Delivery</strong><br>
+    {{ order.shipping_address.street }}<br>
+    {{ order.shipping_address.city }}, {{ order.shipping_address.region }}
+    {% if maps %}<br>{{ maps.coords }}{% endif %}
+  </p>
+  {% endif %}
+  <table>
+    <thead><tr><th>Item</th><th>Qty</th><th>Unit</th><th>Line</th></tr></thead>
+    <tbody>
+      {% for item in order.items.all %}
+      <tr>
+        <td>{{ item.product_name }}</td>
+        <td>{{ item.quantity }}</td>
+        <td>GHS {{ item.unit_price }}</td>
+        <td>GHS {{ item.line_total }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+</html>

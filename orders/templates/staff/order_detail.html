@@ -1,7 +1,8 @@
 {% extends "staff/base.html" %}
 {% block title %}{{ order.order_number }}{% endblock %}
 {% block content %}
-<p class="muted"><a href="{% url 'staff-orders' %}">← Orders</a></p>
+<p><a href="{% url 'staff-orders' %}">← Orders</a>
+  · <a href="{% url 'staff-order-print' order.id %}">Print packing list</a></p>
 <h1>{{ order.order_number }}</h1>
 {% if error %}<div class="error">{{ error }}</div>{% endif %}
 
@@ -22,7 +23,7 @@
 <div class="card maps">
   {% if maps %}
   <code class="copy">{{ maps.coords }}</code>
-  <p class="muted">Copy the line above into Bolt, Yango, or WhatsApp for the rider.</p>
+  <p class="muted">Copy into Bolt, Yango, or WhatsApp for the rider.</p>
   <a class="btn" href="{{ maps.gmaps }}" target="_blank" rel="noopener">Google Maps</a>
   <a class="btn secondary" href="{{ maps.waze }}" target="_blank" rel="noopener">Waze</a>
   {% else %}
@@ -37,20 +38,27 @@
   </p>
   {% endif %}
   {% if order.customer_notes %}<p><strong>Customer notes:</strong> {{ order.customer_notes }}</p>{% endif %}
-  {% if order.delivery_notes %}<p><strong>Delivery notes:</strong> {{ order.delivery_notes }}</p>{% endif %}
+  {% if order.delivery_notes %}<p><strong>Internal notes:</strong> {{ order.delivery_notes }}</p>{% endif %}
 </div>
 
 <h2>Update status</h2>
+{% if is_final %}
+<p class="muted">This order is final ({{ order.status }}) and cannot be changed.</p>
+{% elif status_choices %}
 <form method="post" action="{% url 'staff-order-status' order.id %}" class="toolbar">
   {% csrf_token %}
   <select name="status">
     {% for s in status_choices %}
-    <option value="{{ s }}" {% if order.status == s %}selected{% endif %}>{{ s }}</option>
+    <option value="{{ s }}">{{ s }}</option>
     {% endfor %}
   </select>
+  <input name="note" placeholder="Optional note" style="min-width:180px"/>
   <button type="submit">Save status</button>
 </form>
-<p class="muted">Delivered / cancelled / refunded cannot be changed once set.</p>
+<p class="muted">Staff can only move fulfillment forward. Cancel/refund is owner-only.</p>
+{% else %}
+<p class="muted">No further status changes available for your role from <strong>{{ order.status }}</strong>.</p>
+{% endif %}
 
 <h2>Items</h2>
 <table>
